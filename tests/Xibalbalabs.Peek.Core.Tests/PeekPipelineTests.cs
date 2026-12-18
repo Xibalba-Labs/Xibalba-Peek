@@ -53,7 +53,7 @@ public class PeekPipelineTests
         var channel = new PeekEventChannel(100);
         var session = new PeekSession();
         store.Add(session);
-        using var processor = new PeekEventProcessor(channel, store);
+        using var processor = new PeekEventProcessor(channel, store, new PeekBroadcaster());
 
         await processor.StartAsync(CancellationToken.None);
         channel.TryWrite(Sql(session.Id));
@@ -71,7 +71,7 @@ public class PeekPipelineTests
         var channel = new PeekEventChannel(100);
         var session = new PeekSession();
         store.Add(session);
-        using var processor = new PeekEventProcessor(channel, store);
+        using var processor = new PeekEventProcessor(channel, store, new PeekBroadcaster());
 
         await processor.StartAsync(CancellationToken.None);
         channel.TryWrite(Sql(Guid.NewGuid()));
@@ -89,7 +89,7 @@ public class PeekPipelineTests
         var channel = new PeekEventChannel(10_000);
         var session = new PeekSession();
         store.Add(session);
-        using var processor = new PeekEventProcessor(channel, store);
+        using var processor = new PeekEventProcessor(channel, store, new PeekBroadcaster());
         await processor.StartAsync(CancellationToken.None);
 
         await Task.WhenAll(Enumerable.Range(0, 8).Select(writer => Task.Run(() =>
@@ -104,5 +104,89 @@ public class PeekPipelineTests
 
         Assert.Equal(0, channel.DroppedCount);
         Assert.Equal(4000, session.Events.Count);
+    }
+}
+
+public class PeekBroadcasterTests
+{
+    [Fact]
+    public async Task Subscribers_each_receive_published_updates()
+    {
+        var broadcaster = new PeekBroadcaster();
+        using var a = broadcaster.Subscribe();
+        using var b = broadcaster.Subscribe();
+        var update = new PeekUpdate(PeekUpdateKind.SessionStarted, Guid.NewGuid());
+
+        broadcaster.Publish(update);
+
+        Assert.Same(update, await a.Reader.ReadAsync());
+        Assert.Same(update, await b.Reader.ReadAsync());
+    }
+
+    [Fact]
+    public void Dispose_unsubscribes_and_completes_the_reader()
+    {
+        var broadcaster = new PeekBroadcaster();
+        var subscription = broadcaster.Subscribe();
+        Assert.Equal(1, broadcaster.SubscriberCount);
+
+        subscription.Dispose();
+        subscription.Dispose();
+
+        Assert.Equal(0, broadcaster.SubscriberCount);
+        Assert.True(subscription.Reader.Completion.IsCompleted);
+    }
+
+    [Fact]
+    public void Publish_without_subscribers_is_a_no_op()
+    {
+        new PeekBroadcaster().Publish(new PeekUpdate(PeekUpdateKind.Cleared));
+    }
+
+    [Fact]
+    public async Task Slow_subscriber_loses_oldest_updates_and_never_blocks_the_publisher()
+    {
+        var broadcaster = new PeekBroadcaster();
+        using var slow = broadcaster.Subscribe();
+
+        for (var i = 0; i < 1000; i++)
+        {
+            broadcaster.Publish(new PeekUpdate(PeekUpdateKind.EventAdded, EventId: Guid.NewGuid()));
+        }
+
+        var last = new PeekUpdate(PeekUpdateKind.Cleared);
+        broadcaster.Publish(last);
+
+        PeekUpdate? latest = null;
+        while (slow.Reader.TryRead(out var item))
+        {
+            latest = item;
+        }
+
+        Assert.Same(last, latest);
+        await Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task Processor_publishes_EventAdded_updates()
+    {
+        var store = new SessionStore(10);
+        var channel = new PeekEventChannel(100);
+        var broadcaster = new PeekBroadcaster();
+        var session = new PeekSession();
+        store.Add(session);
+        using var subscription = broadcaster.Subscribe();
+        using var processor = new PeekEventProcessor(channel, store, broadcaster);
+        await processor.StartAsync(CancellationToken.None);
+
+        var sqlEvent = new SqlCommandEvent { SessionId = session.Id, CommandText = "SELECT 1" };
+        channel.TryWrite(sqlEvent);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var update = await subscription.Reader.ReadAsync(timeout.Token);
+        await processor.StopAsync(CancellationToken.None);
+
+        Assert.Equal(PeekUpdateKind.EventAdded, update.Kind);
+        Assert.Equal(session.Id, update.SessionId);
+        Assert.Equal(sqlEvent.Id, update.EventId);
     }
 }

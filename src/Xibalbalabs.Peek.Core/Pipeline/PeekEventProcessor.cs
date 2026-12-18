@@ -4,10 +4,13 @@ using Xibalbalabs.Peek.Sessions;
 namespace Xibalbalabs.Peek.Pipeline;
 
 /// <summary>
-/// Background consumer that moves queued events into their sessions. Events whose session is
-/// no longer in the store (for example, already evicted) are ignored.
+/// Background consumer that moves queued events into their sessions and notifies subscribers.
+/// Events whose session is no longer in the store (for example, already evicted) are ignored.
 /// </summary>
-public sealed class PeekEventProcessor(PeekEventChannel channel, ISessionStore store) : BackgroundService
+public sealed class PeekEventProcessor(
+    PeekEventChannel channel,
+    ISessionStore store,
+    IPeekBroadcaster broadcaster) : BackgroundService
 {
     /// <inheritdoc />
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -19,6 +22,7 @@ public sealed class PeekEventProcessor(PeekEventChannel channel, ISessionStore s
                 if (store.TryGet(peekEvent.SessionId, out var session) && session is not null)
                 {
                     session.Add(peekEvent);
+                    broadcaster.Publish(new PeekUpdate(PeekUpdateKind.EventAdded, peekEvent.SessionId, peekEvent.Id));
                 }
             }
         }
