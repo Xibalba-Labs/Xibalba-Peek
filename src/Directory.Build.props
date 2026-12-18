@@ -11,7 +11,7 @@
 
     <!-- NuGet metadata -->
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/rafael-ceballos-xibalbalabs/Xibalba-Peek</PackageProjectUrl>
+    <PackageProjectUrl>https://github.com/Xibalba-Labs/Xibalba-Peek</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>diagnostics;aspnetcore;efcore;sql;profiler;n-plus-one;developer-tools</PackageTags>
     <Copyright>Copyright (c) 2026 Xibalba Labs</Copyright>

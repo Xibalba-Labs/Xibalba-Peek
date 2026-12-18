@@ -10,7 +10,7 @@
     <Authors>Xibalba Labs</Authors>
     <Company>Xibalba Labs</Company>
     <Product>Xibalba Peek</Product>
-    <RepositoryUrl>https://github.com/rafael-ceballos-xibalbalabs/Xibalba-Peek</RepositoryUrl>
+    <RepositoryUrl>https://github.com/Xibalba-Labs/Xibalba-Peek</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 </Project>

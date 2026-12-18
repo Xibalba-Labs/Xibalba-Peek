@@ -1,6 +1,6 @@
 # Xibalba Peek
 
-[![CI](https://github.com/rafael-ceballos-xibalbalabs/Xibalba-Peek/actions/workflows/ci.yml/badge.svg)](https://github.com/rafael-ceballos-xibalbalabs/Xibalba-Peek/actions/workflows/ci.yml)
+[![CI](https://github.com/Xibalba-Labs/Xibalba-Peek/actions/workflows/ci.yml/badge.svg)](https://github.com/Xibalba-Labs/Xibalba-Peek/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A zero-configuration, in-process diagnostics dashboard for ASP.NET Core development.
