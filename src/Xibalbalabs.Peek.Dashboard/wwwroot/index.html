@@ -12,8 +12,8 @@
   <header class="topbar">
     <div class="brand"><span class="logo" aria-hidden="true"></span>Xibalba Peek</div>
     <nav aria-label="Sections">
-      <a href="#requests" class="active" aria-current="page">Requests</a>
-      <span class="soon" title="Coming soon">Exceptions</span>
+      <a href="#/requests" id="nav-requests">Requests</a>
+      <a href="#/exceptions" id="nav-exceptions">Exceptions <span class="pill" id="exception-count" hidden></span></a>
     </nav>
     <div class="conn" id="conn" role="status" aria-live="polite">
       <span class="dot"></span><span id="conn-text">Connecting…</span>
@@ -21,44 +21,57 @@
   </header>
 
   <main>
-    <section class="toolbar" aria-label="Filters">
-      <input id="filter" type="search" placeholder="Filter by method or path…" autocomplete="off" aria-label="Filter requests">
-      <select id="status" aria-label="Filter by status">
-        <option value="all">All statuses</option>
-        <option value="s2">2xx success</option>
-        <option value="s3">3xx redirect</option>
-        <option value="s4">4xx client error</option>
-        <option value="s5">5xx server error</option>
-        <option value="errors">Errors (4xx + 5xx)</option>
-        <option value="pending">In flight</option>
-      </select>
-      <label class="check"><input id="issues" type="checkbox"> Only with findings</label>
-      <span class="spacer"></span>
-      <span id="count" class="muted"></span>
-      <button id="pause" type="button">Pause</button>
-      <button id="clear" type="button" class="danger">Clear</button>
+    <!-- Requests -->
+    <section id="view-requests" class="view">
+      <div class="toolbar" role="group" aria-label="Filters">
+        <input id="filter" type="search" placeholder="Filter by method or path…" autocomplete="off" aria-label="Filter requests">
+        <select id="status" aria-label="Filter by status">
+          <option value="all">All statuses</option>
+          <option value="s2">2xx success</option>
+          <option value="s3">3xx redirect</option>
+          <option value="s4">4xx client error</option>
+          <option value="s5">5xx server error</option>
+          <option value="errors">Errors (4xx + 5xx)</option>
+          <option value="pending">In flight</option>
+        </select>
+        <label class="check"><input id="issues" type="checkbox"> Only with findings</label>
+        <span class="spacer"></span>
+        <span id="count" class="muted"></span>
+        <button id="pause" type="button">Pause</button>
+        <button id="clear" type="button" class="danger">Clear</button>
+      </div>
+
+      <div class="panel table-wrap">
+        <table id="requests">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Method</th>
+              <th>Path</th>
+              <th class="num">Status</th>
+              <th class="num">Duration</th>
+              <th class="num">Queries</th>
+              <th>Findings</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="empty" class="empty">
+          <strong>Waiting for requests…</strong>
+          <span>Call your API and they will show up here, live.</span>
+        </div>
+      </div>
     </section>
 
-    <div class="table-wrap">
-      <table id="requests">
-        <thead>
-          <tr>
-            <th>Time</th>
-            <th>Method</th>
-            <th>Path</th>
-            <th class="num">Status</th>
-            <th class="num">Duration</th>
-            <th class="num">Queries</th>
-            <th>Findings</th>
-          </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
-      <div id="empty" class="empty">
-        <strong>Waiting for requests…</strong>
-        <span>Call your API and they will show up here, live.</span>
-      </div>
-    </div>
+    <!-- Session detail -->
+    <section id="view-detail" class="view" hidden>
+      <div id="detail"></div>
+    </section>
+
+    <!-- Exceptions -->
+    <section id="view-exceptions" class="view" hidden>
+      <div id="exceptions"></div>
+    </section>
   </main>
 
   <script src="app.js"></script>

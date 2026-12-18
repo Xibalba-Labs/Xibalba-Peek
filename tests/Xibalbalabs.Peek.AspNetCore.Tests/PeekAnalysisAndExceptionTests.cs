@@ -57,6 +57,36 @@ public class PeekAnalysisAndExceptionTests
     }
 
     [Fact]
+    public async Task Repeated_failures_are_grouped_by_fingerprint_in_the_exceptions_api()
+    {
+        await using var peek = await PeekTestHost.StartAsync(endpoints: app => app.Run(_ => throw new InvalidOperationException("same place")));
+        var client = peek.CreateClient();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => client.GetAsync("/a"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => client.GetAsync("/b"));
+        await PeekTestHost.WaitForAsync(() => peek.Store.GetAll().Count(s => s.IsCompleted) == 2);
+
+        var response = await client.GetAsync("/_peek/api/exceptions");
+        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+
+        var group = Assert.Single(doc.RootElement.EnumerateArray());
+        Assert.Equal(2, group.GetProperty("count").GetInt32());
+        Assert.Equal("System.InvalidOperationException", group.GetProperty("exceptionType").GetString());
+        Assert.Equal(2, group.GetProperty("occurrences").GetArrayLength());
+        Assert.True(group.GetProperty("stackFrames").GetArrayLength() > 0);
+    }
+
+    [Fact]
+    public async Task Exceptions_api_is_empty_when_nothing_failed()
+    {
+        await using var peek = await PeekTestHost.StartAsync();
+
+        var response = await peek.CreateClient().GetAsync("/_peek/api/exceptions");
+
+        Assert.Equal("[]", (await response.Content.ReadAsStringAsync()).Trim());
+    }
+
+    [Fact]
     public async Task N_plus_one_queries_produce_a_finding_visible_through_the_api()
     {
         await using var peek = await PeekTestHost.StartAsync(endpoints: app => app.Run(async context =>

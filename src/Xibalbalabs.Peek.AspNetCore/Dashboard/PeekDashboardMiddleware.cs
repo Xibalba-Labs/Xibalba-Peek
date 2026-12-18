@@ -64,6 +64,10 @@ internal sealed class PeekDashboardMiddleware(
                 await WriteJsonAsync(context, store.GetAll().Select(SessionMapper.ToSummary)).ConfigureAwait(false);
                 return;
 
+            case "/api/exceptions" when HttpMethods.IsGet(method):
+                await WriteJsonAsync(context, ExceptionMapper.Group(store.GetAll())).ConfigureAwait(false);
+                return;
+
             case "/api/stream" when HttpMethods.IsGet(method):
                 await StreamAsync(context).ConfigureAwait(false);
                 return;

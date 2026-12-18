@@ -1,0 +1,46 @@
+name: Release
+
+# Publishes the NuGet packages and a GitHub release when a version tag is pushed, for example:
+#   git tag v0.1.0 && git push origin v0.1.0
+# Requires the repository secret NUGET_API_KEY (an nuget.org API key allowed to push Xibalbalabs.Peek.*).
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          dotnet-version: |
+            8.0.x
+
+      - name: Test
+        run: dotnet test Xibalbalabs.Peek.slnx -c Release
+
+      - name: Pack
+        run: dotnet pack Xibalbalabs.Peek.slnx -c Release -o artifacts
+
+      - name: Push to NuGet
+        if: ${{ env.NUGET_API_KEY != '' }}
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=""
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg artifacts/*.snupkg --generate-notes $flags
