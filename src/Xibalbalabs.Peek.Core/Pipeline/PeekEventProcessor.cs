@@ -1,0 +1,30 @@
+using Microsoft.Extensions.Hosting;
+using Xibalbalabs.Peek.Sessions;
+
+namespace Xibalbalabs.Peek.Pipeline;
+
+/// <summary>
+/// Background consumer that moves queued events into their sessions. Events whose session is
+/// no longer in the store (for example, already evicted) are ignored.
+/// </summary>
+public sealed class PeekEventProcessor(PeekEventChannel channel, ISessionStore store) : BackgroundService
+{
+    /// <inheritdoc />
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        try
+        {
+            await foreach (var peekEvent in channel.Reader.ReadAllAsync(stoppingToken).ConfigureAwait(false))
+            {
+                if (store.TryGet(peekEvent.SessionId, out var session) && session is not null)
+                {
+                    session.Add(peekEvent);
+                }
+            }
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            // Normal shutdown.
+        }
+    }
+}
