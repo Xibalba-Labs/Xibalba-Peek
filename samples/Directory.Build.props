@@ -4,5 +4,6 @@
     <!-- Samples favor readability over strict analysis. -->
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA1050;CA1852</NoWarn>
   </PropertyGroup>
 </Project>
