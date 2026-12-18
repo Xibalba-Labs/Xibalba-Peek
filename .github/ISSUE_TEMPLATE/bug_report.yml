@@ -1,0 +1,24 @@
+name: Bug report
+description: Something is not working as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: A minimal repro or snippet helps a lot.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Peek, .NET and EF Core versions
+    validations:
+      required: true

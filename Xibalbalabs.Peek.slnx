@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/Xibalbalabs.Peek.Samples.WebApi/Xibalbalabs.Peek.Samples.WebApi.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Xibalbalabs.Peek.AspNetCore/Xibalbalabs.Peek.AspNetCore.csproj" />
+    <Project Path="src/Xibalbalabs.Peek.Core/Xibalbalabs.Peek.Core.csproj" />
+    <Project Path="src/Xibalbalabs.Peek.Dashboard/Xibalbalabs.Peek.Dashboard.csproj" />
+    <Project Path="src/Xibalbalabs.Peek.EntityFrameworkCore/Xibalbalabs.Peek.EntityFrameworkCore.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Xibalbalabs.Peek.AspNetCore.Tests/Xibalbalabs.Peek.AspNetCore.Tests.csproj" />
+    <Project Path="tests/Xibalbalabs.Peek.Core.Tests/Xibalbalabs.Peek.Core.Tests.csproj" />
+    <Project Path="tests/Xibalbalabs.Peek.EntityFrameworkCore.Tests/Xibalbalabs.Peek.EntityFrameworkCore.Tests.csproj" />
+  </Folder>
+</Solution>

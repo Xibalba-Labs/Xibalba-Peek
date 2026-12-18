@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Xibalbalabs.Peek.Dashboard</RootNamespace>
+    <Description>Embedded static UI assets for Xibalba Peek.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="wwwroot/**" />
+  </ItemGroup>
+</Project>

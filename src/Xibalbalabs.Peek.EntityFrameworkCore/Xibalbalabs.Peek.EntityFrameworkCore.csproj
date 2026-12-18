@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Xibalbalabs.Peek.EntityFrameworkCore</RootNamespace>
+    <Description>Entity Framework Core command capture for Xibalba Peek.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Xibalbalabs.Peek.Core/Xibalbalabs.Peek.Core.csproj" />
+  </ItemGroup>
+</Project>

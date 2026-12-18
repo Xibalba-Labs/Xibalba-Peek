@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Xibalbalabs.Peek.Core/Xibalbalabs.Peek.Core.csproj" />
+  </ItemGroup>
+</Project>

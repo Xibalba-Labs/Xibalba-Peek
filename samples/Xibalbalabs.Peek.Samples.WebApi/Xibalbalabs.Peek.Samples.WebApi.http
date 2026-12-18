@@ -1,0 +1,6 @@
+@Xibalbalabs.Peek.Samples.WebApi_HostAddress = http://localhost:5132
+
+GET {{Xibalbalabs.Peek.Samples.WebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
