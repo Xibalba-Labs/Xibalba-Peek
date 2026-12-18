@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <!-- Pin the native SQLite build to a patched version (GHSA-2m69-gcr7-jv3q). -->
     <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" />
     <ProjectReference Include="../../src/Xibalbalabs.Peek.EntityFrameworkCore/Xibalbalabs.Peek.EntityFrameworkCore.csproj" />

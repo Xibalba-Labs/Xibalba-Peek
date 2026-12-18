@@ -190,3 +190,31 @@ public class PeekBroadcasterTests
         Assert.Equal(sqlEvent.Id, update.EventId);
     }
 }
+
+public class PeekSessionCompletionTests
+{
+    [Fact]
+    public async Task Request_event_completes_the_session_and_notifies()
+    {
+        var store = new SessionStore(10);
+        var channel = new PeekEventChannel(100);
+        var broadcaster = new PeekBroadcaster();
+        var session = new PeekSession();
+        store.Add(session);
+        using var subscription = broadcaster.Subscribe();
+        using var processor = new PeekEventProcessor(channel, store, broadcaster);
+        await processor.StartAsync(CancellationToken.None);
+
+        channel.TryWrite(new RequestEvent { SessionId = session.Id, Method = "GET", Path = "/" });
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var kinds = new List<PeekUpdateKind>
+        {
+            (await subscription.Reader.ReadAsync(timeout.Token)).Kind,
+            (await subscription.Reader.ReadAsync(timeout.Token)).Kind,
+        };
+        await processor.StopAsync(CancellationToken.None);
+
+        Assert.Equal(new[] { PeekUpdateKind.EventAdded, PeekUpdateKind.SessionCompleted }, kinds);
+        Assert.True(session.IsCompleted);
+    }
+}

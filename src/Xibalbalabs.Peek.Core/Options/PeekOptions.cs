@@ -39,6 +39,12 @@ public sealed class PeekOptions
     /// </summary>
     public bool AllowOutsideDevelopment { get; set; }
 
+    /// <summary>
+    /// Allows the dashboard to be reached from non-loopback addresses and any Host header, for
+    /// example from a container or a dev tunnel. Off by default.
+    /// </summary>
+    public bool AllowRemoteAccess { get; set; }
+
     /// <summary>Header names whose values are replaced by a mask (case-insensitive).</summary>
     public HashSet<string> RedactedHeaders { get; } = new(StringComparer.OrdinalIgnoreCase)
     {

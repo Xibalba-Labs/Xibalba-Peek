@@ -91,3 +91,35 @@ public class PeekOptionsTests
         Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<ISessionStore>());
     }
 }
+
+public class PeekRuntimeTests
+{
+    private sealed class FakeEnvironment(string name) : IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = name;
+        public string ApplicationName { get; set; } = "test";
+        public string ContentRootPath { get; set; } = ".";
+        public Microsoft.Extensions.FileProviders.IFileProvider ContentRootFileProvider { get; set; } = null!;
+    }
+
+    [Theory]
+    [InlineData("Development", false, true)]
+    [InlineData("Production", false, false)]
+    [InlineData("Production", true, true)]
+    public void Enabled_only_in_development_unless_allowed(string environment, bool allow, bool expected)
+    {
+        var runtime = new PeekRuntime(
+            new FakeEnvironment(environment),
+            Options.Create(new PeekOptions { AllowOutsideDevelopment = allow }));
+
+        Assert.Equal(expected, runtime.IsEnabled);
+    }
+
+    [Fact]
+    public void Disabled_without_a_host_environment() =>
+        Assert.False(new PeekRuntime(null, Options.Create(new PeekOptions())).IsEnabled);
+
+    [Fact]
+    public void Enabled_without_environment_when_explicitly_allowed() =>
+        Assert.True(new PeekRuntime(null, Options.Create(new PeekOptions { AllowOutsideDevelopment = true })).IsEnabled);
+}

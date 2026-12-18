@@ -31,6 +31,9 @@ public static class PeekCoreServiceCollectionExtensions
         services.TryAddSingleton<IPeekSink>(sp => sp.GetRequiredService<PeekEventChannel>());
         services.TryAddSingleton<IPeekBroadcaster, PeekBroadcaster>();
         services.TryAddSingleton<Redactor>();
+        services.TryAddSingleton<IPeekRuntime>(sp => new PeekRuntime(
+            sp.GetService<Microsoft.Extensions.Hosting.IHostEnvironment>(),
+            sp.GetRequiredService<IOptions<PeekOptions>>()));
         services.TryAddEnumerable(ServiceDescriptor.Singleton<Microsoft.Extensions.Hosting.IHostedService, PeekEventProcessor>());
         return services;
     }
