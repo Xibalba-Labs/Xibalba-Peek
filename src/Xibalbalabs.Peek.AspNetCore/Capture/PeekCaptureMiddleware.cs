@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Xibalbalabs.Peek.Events;
@@ -26,6 +27,7 @@ internal sealed class PeekCaptureMiddleware(
         var startedAt = DateTimeOffset.UtcNow;
         var started = Stopwatch.GetTimestamp();
         var faulted = false;
+        Exception? thrown = null;
 
         using (PeekScope.Begin(session))
         {
@@ -33,13 +35,21 @@ internal sealed class PeekCaptureMiddleware(
             {
                 await next(context).ConfigureAwait(false);
             }
-            catch
+            catch (Exception exception)
             {
                 faulted = true;
+                thrown = exception;
                 throw;
             }
             finally
             {
+                // An exception handler further down the pipeline may have swallowed the error.
+                var error = thrown ?? context.Features.Get<IExceptionHandlerFeature>()?.Error;
+                if (error is not null)
+                {
+                    sink.TryWrite(ExceptionEventFactory.Create(error, session.Id));
+                }
+
                 sink.TryWrite(BuildRequestEvent(context, session.Id, startedAt, Stopwatch.GetElapsedTime(started), faulted));
             }
         }

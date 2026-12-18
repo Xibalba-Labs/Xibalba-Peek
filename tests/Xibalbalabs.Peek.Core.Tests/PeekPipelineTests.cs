@@ -218,3 +218,44 @@ public class PeekSessionCompletionTests
         Assert.True(session.IsCompleted);
     }
 }
+
+public class PeekAnalysisPipelineTests
+{
+    [Fact]
+    public async Task Completed_request_sessions_are_analyzed_before_listeners_are_told()
+    {
+        var options = Microsoft.Extensions.Options.Options.Create(new PeekOptions());
+        var store = new SessionStore(10);
+        var channel = new PeekEventChannel(100);
+        var broadcaster = new PeekBroadcaster();
+        var session = new PeekSession();
+        store.Add(session);
+        using var subscription = broadcaster.Subscribe();
+        using var processor = new PeekEventProcessor(
+            channel, store, broadcaster, new Xibalbalabs.Peek.Analysis.SessionAnalyzer([new Xibalbalabs.Peek.Analysis.NPlusOneAnalyzer(options)]));
+        await processor.StartAsync(CancellationToken.None);
+
+        for (var i = 1; i <= 6; i++)
+        {
+            channel.TryWrite(new SqlCommandEvent
+            {
+                SessionId = session.Id,
+                CommandText = "SELECT * FROM t WHERE id = @id",
+                Parameters = [new SqlParameterInfo("@id", i.ToString(System.Globalization.CultureInfo.InvariantCulture))],
+            });
+        }
+
+        channel.TryWrite(new RequestEvent { SessionId = session.Id, Method = "GET", Path = "/" });
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        PeekUpdate update;
+        do
+        {
+            update = await subscription.Reader.ReadAsync(timeout.Token);
+        }
+        while (update.Kind != PeekUpdateKind.SessionCompleted);
+        await processor.StopAsync(CancellationToken.None);
+
+        Assert.Single(session.Findings);
+        Assert.Equal(Xibalbalabs.Peek.Analysis.FindingKind.NPlusOne, session.Findings[0].Kind);
+    }
+}

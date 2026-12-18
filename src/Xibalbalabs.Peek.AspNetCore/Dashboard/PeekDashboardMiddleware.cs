@@ -18,6 +18,10 @@ internal sealed class PeekDashboardMiddleware(
     private static readonly TimeSpan HeartbeatInterval = TimeSpan.FromSeconds(15);
     private static readonly FileExtensionContentTypeProvider ContentTypes = new();
 
+    private const string ContentSecurityPolicy =
+        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
+        + "base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
     public async Task InvokeAsync(HttpContext context)
     {
         if (!PeekAccessGuard.IsAllowed(context, options.Value))
@@ -25,6 +29,8 @@ internal sealed class PeekDashboardMiddleware(
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;
         }
+
+        context.Response.Headers.XContentTypeOptions = "nosniff";
 
         var path = context.Request.Path.Value ?? string.Empty;
         var method = context.Request.Method;
@@ -108,6 +114,7 @@ internal sealed class PeekDashboardMiddleware(
 
         context.Response.ContentType = contentType;
         context.Response.Headers.CacheControl = "no-store";
+        context.Response.Headers.ContentSecurityPolicy = ContentSecurityPolicy;
         if (!HttpMethods.IsHead(context.Request.Method))
         {
             await asset.CopyToAsync(context.Response.Body, context.RequestAborted).ConfigureAwait(false);

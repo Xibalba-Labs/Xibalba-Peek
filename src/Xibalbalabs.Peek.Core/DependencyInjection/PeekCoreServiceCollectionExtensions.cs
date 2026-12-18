@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Xibalbalabs.Peek;
+using Xibalbalabs.Peek.Analysis;
 using Xibalbalabs.Peek.Pipeline;
 using Xibalbalabs.Peek.Redaction;
 using Xibalbalabs.Peek.Sessions;
@@ -31,6 +32,11 @@ public static class PeekCoreServiceCollectionExtensions
         services.TryAddSingleton<IPeekSink>(sp => sp.GetRequiredService<PeekEventChannel>());
         services.TryAddSingleton<IPeekBroadcaster, PeekBroadcaster>();
         services.TryAddSingleton<Redactor>();
+        services.TryAddSingleton<SessionAnalyzer>();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IFindingAnalyzer, NPlusOneAnalyzer>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IFindingAnalyzer, DuplicateQueryAnalyzer>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IFindingAnalyzer, SlowQueryAnalyzer>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IFindingAnalyzer, TooManyQueriesAnalyzer>());
         services.TryAddSingleton<IPeekRuntime>(sp => new PeekRuntime(
             sp.GetService<Microsoft.Extensions.Hosting.IHostEnvironment>(),
             sp.GetRequiredService<IOptions<PeekOptions>>()));
